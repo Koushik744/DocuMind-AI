@@ -1,0 +1,19 @@
+# Core UI
+streamlit>=1.40.0
+
+# PDF extraction
+pymupdf>=1.25.0
+
+# Embeddings & vector math
+sentence-transformers>=3.3.0
+numpy>=1.26.0,<3.0.0
+
+# Google Gemini official SDK (requires Pydantic >=2.9 for full compatibility)
+google-genai>=1.10.0
+pydantic>=2.9.0,<3.0.0
+
+# Environment configuration
+python-dotenv>=1.0.1
+
+# Testing
+pytest>=8.0.0

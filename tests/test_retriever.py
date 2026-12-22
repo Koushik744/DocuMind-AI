@@ -13,7 +13,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from config import EMBEDDING_BATCH_SIZE, EMBEDDING_DEVICE, NOT_FOUND_MESSAGE, get_gemini_api_key
+from config import (
+    EMBEDDING_BATCH_SIZE,
+    EMBEDDING_DEVICE,
+    NOT_FOUND_MESSAGE,
+    _get_streamlit_setting,
+    get_gemini_api_key,
+)
 from embeddings import (
     EmbeddingService,
     WindowsPagingFileError,
@@ -147,6 +153,17 @@ class TestRetrieverUnit:
 
 
 class TestGeminiGuardrails:
+    def test_model_setting_prefers_environment_then_streamlit_secret(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("GEMINI_MODEL", "environment-model")
+        monkeypatch.setitem(sys.modules, "streamlit", SimpleNamespace(secrets={"GEMINI_MODEL": "cloud-model"}))
+        assert _get_streamlit_setting("GEMINI_MODEL", "default-model") == "environment-model"
+
+        monkeypatch.setenv("GEMINI_MODEL", "")
+        assert _get_streamlit_setting("GEMINI_MODEL", "default-model") == "cloud-model"
+
+        monkeypatch.setitem(sys.modules, "streamlit", SimpleNamespace(secrets={}))
+        assert _get_streamlit_setting("GEMINI_MODEL", "default-model") == "default-model"
+
     def test_reads_streamlit_secret_after_environment_variable(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("GEMINI_API_KEY", "")
         monkeypatch.setitem(sys.modules, "streamlit", SimpleNamespace(secrets={"GEMINI_API_KEY": "cloud-key"}))

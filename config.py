@@ -57,7 +57,20 @@ TOP_K = _get_int_env("TOP_K", 4)
 SIMILARITY_THRESHOLD = _get_float_env("SIMILARITY_THRESHOLD", 0.25)
 
 # Gemini generation settings
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+def _get_streamlit_setting(name: str, default: str) -> str:
+    value = os.getenv(name, "").strip()
+    if value:
+        return value
+
+    try:
+        import streamlit as st
+
+        return str(st.secrets.get(name, default)).strip() or default
+    except FileNotFoundError:
+        return default
+
+
+GEMINI_MODEL = _get_streamlit_setting("GEMINI_MODEL", "gemini-2.5-flash")
 GEMINI_TEMPERATURE = _get_float_env("GEMINI_TEMPERATURE", 0.1)
 GEMINI_MAX_OUTPUT_TOKENS = _get_int_env("GEMINI_MAX_OUTPUT_TOKENS", 1024)
 MAX_HISTORY_TURNS = _get_int_env("MAX_HISTORY_TURNS", 6)

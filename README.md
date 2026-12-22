@@ -137,6 +137,20 @@ DocuMind-AI/
 
 ---
 
+## Deploy to Streamlit Community Cloud
+
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub.
+2. Select **Create app**, then choose `Koushik744/DocuMind-AI`, branch `main`, and `app.py` as the entry point.
+3. In **Advanced settings**, select Python 3.10. Add the Gemini key under **Secrets**:
+   ```toml
+   GEMINI_API_KEY = "your_actual_gemini_api_key"
+   ```
+4. Select **Deploy**. The app downloads the embedding model during its first startup.
+
+Keep the key in Streamlit's Secrets settings; do not add it to the repository or a committed `.env` file.
+
+---
+
 ## Running the Application
 
 With `.venv` activated inside `DocuMind-AI`:

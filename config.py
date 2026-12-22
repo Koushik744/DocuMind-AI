@@ -69,4 +69,13 @@ NOT_FOUND_MESSAGE = "I could not find this information in the uploaded document.
 def get_gemini_api_key() -> str:
     """Return the configured Gemini API key without caching secrets at import time."""
     load_dotenv(dotenv_path=ENV_FILE, override=False)
-    return os.getenv("GEMINI_API_KEY", "").strip()
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if api_key:
+        return api_key
+
+    try:
+        import streamlit as st
+
+        return str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+    except FileNotFoundError:
+        return ""

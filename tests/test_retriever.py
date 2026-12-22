@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from config import EMBEDDING_BATCH_SIZE, EMBEDDING_DEVICE, NOT_FOUND_MESSAGE
+from config import EMBEDDING_BATCH_SIZE, EMBEDDING_DEVICE, NOT_FOUND_MESSAGE, get_gemini_api_key
 from embeddings import (
     EmbeddingService,
     WindowsPagingFileError,
@@ -147,6 +147,15 @@ class TestRetrieverUnit:
 
 
 class TestGeminiGuardrails:
+    def test_reads_streamlit_secret_after_environment_variable(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("GEMINI_API_KEY", "")
+        monkeypatch.setitem(sys.modules, "streamlit", SimpleNamespace(secrets={"GEMINI_API_KEY": "cloud-key"}))
+
+        assert get_gemini_api_key() == "cloud-key"
+
+        monkeypatch.setenv("GEMINI_API_KEY", "environment-key")
+        assert get_gemini_api_key() == "environment-key"
+
     def test_short_circuits_on_empty_retrieval_without_calling_api(self) -> None:
         class FailIfCalledClient:
             class models:
